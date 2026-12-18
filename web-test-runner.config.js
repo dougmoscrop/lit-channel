@@ -6,7 +6,7 @@ export default {
 	files: 'test/**/*.test.js',
 	nodeResolve: {
 		browser: true,
-		exportConditions: ['browser', 'import'],
+		exportConditions: ['source', 'browser', 'import'],
 	},
 	browsers: [
 		playwrightLauncher({ product: 'chromium' }),

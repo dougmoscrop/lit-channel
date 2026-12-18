@@ -1,12 +1,14 @@
 import { expect } from '@esm-bundle/chai'
 import { html, fixture } from '@open-wc/testing'
 import {
+	resolveWebSocketUrl,
+} from 'websocket-multiplexer'
+import {
 	getConfiguredAuthToken,
 	getConfiguredEndpoint,
 	getConfiguredWorkerUrl,
-	resolveWebSocketUrl,
-} from '../../src/SharedSocket.js'
-import { __resetConnectionForTests } from '../../src/lit-channel.js'
+	__resetConnectionForTests,
+} from '../../src/lit-channel.js'
 import '../../src/lit-channel.js'
 
 describe('Endpoint config', () => {

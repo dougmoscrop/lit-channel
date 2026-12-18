@@ -24,7 +24,7 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
-    "broadcast-channel": "^7.1.0"
+    "websocket-multiplexer": "file:../websocket-multiplexer"
   },
   "peerDependencies": {
     "lit": "^3"

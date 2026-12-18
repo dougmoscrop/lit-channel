@@ -1,6 +1,5 @@
 import { LitElement, html } from 'lit'
-import { SharedSocket } from './SharedSocket.js'
-import { PubSubBridge } from './PubSubBridge.js'
+import { SharedSocket, PubSubBridge } from 'websocket-multiplexer'
 
 /**
  * @typedef {Object} LitChannelConfig
@@ -20,8 +19,24 @@ let connectionPromise = null
 /** @type {LitChannelConfig} */
 let litChannelConfig = {}
 
-export { SharedSocket, reloadSharedWorkers } from './SharedSocket.js'
-export { PubSubBridge } from './PubSubBridge.js'
+export { SharedSocket, PubSubBridge, reloadSharedWorkers } from 'websocket-multiplexer'
+
+function readMeta(name, doc = document) {
+	const content = doc?.head?.querySelector(`meta[name="${name}"]`)?.getAttribute('content')?.trim()
+	return content || undefined
+}
+
+export function getConfiguredEndpoint(doc = document) {
+	return readMeta('lit-channel-endpoint', doc)
+}
+
+export function getConfiguredWorkerUrl(doc = document) {
+	return readMeta('lit-channel-worker-url', doc)
+}
+
+export function getConfiguredAuthToken(doc = document) {
+	return readMeta('lit-channel-auth-token', doc)
+}
 
 /**
  * Configure the singleton used by `<lit-channel>` elements.
@@ -45,9 +60,9 @@ async function getConnection(config = {}) {
 	connectionPromise = (async () => {
 		if (!sharedSocket) {
 			sharedSocket = new SharedSocket({
-				endpoint: effectiveConfig.endpoint,
-				workerUrl: effectiveConfig.workerUrl,
-				authToken: effectiveConfig.authToken,
+				endpoint: effectiveConfig.endpoint ?? getConfiguredEndpoint(),
+				workerUrl: effectiveConfig.workerUrl ?? getConfiguredWorkerUrl(),
+				authToken: effectiveConfig.authToken ?? getConfiguredAuthToken(),
 			})
 			await sharedSocket.connect()
 			pubSubBridge = new PubSubBridge(sharedSocket, effectiveConfig)

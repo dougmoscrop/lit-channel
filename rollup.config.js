@@ -6,7 +6,7 @@ const isLitExternal = (id) =>
 
 export default {
   input: 'src/lit-channel.js',
-  external: ['lit'],
+  external: ['lit', 'websocket-multiplexer'],
   output: {
     dir: 'dist',
     format: 'es',

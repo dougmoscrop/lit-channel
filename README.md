@@ -2,6 +2,8 @@
 
 This component allows you declaratively define subscriptions across a shared WebSocket backend. Only one connection is opened across tabs and subscriptions.
 
+The multiplexing itself (SharedWorker / BroadcastChannel transport, pub/sub, resume, worker upgrades) lives in [`websocket-multiplexer`](../websocket-multiplexer); `<lit-channel>` is a thin Lit integration over it. Its `SharedSocket`, `PubSubBridge`, and `reloadSharedWorkers` exports are re-exported here for compatibility. The `lit-channel-*` meta tags below are still honored by `<lit-channel>`.
+
 <lit-channel name="foo"></lit-channel>
 <lit-channel name="bar"></lit-channel>
 
@@ -215,13 +217,13 @@ Using this element requires the `@web/rollup-plugin-import-meta-assets` in your 
 
 Split the current package into three libraries so `<lit-channel>` becomes a thin LitElement integration over reusable shared-worker and socket infrastructure.
 
-- `lit-channel`: keep the public web component, singleton configuration, and browser-facing events. It should consume `shared-socket` instead of owning worker and socket lifecycle code.
-- `shared-socket`: move the shared WebSocket client, pub/sub bridge, resume/replay support, BroadcastChannel fallback, worker upgrade/reconnect behavior, and related tests here.
-- `shared-worker-service`: introduce a SharedWorker host wrapper with lifecycle hooks for registering services to run inside a SharedWorker. `shared-socket` should be hosted inside this platform as the first service.
+- `lit-channel`: keep the public web component, singleton configuration, and browser-facing events. It consumes [`websocket-multiplexer`](../websocket-multiplexer) instead of owning worker and socket lifecycle code. (Done.)
+- `websocket-multiplexer`: the shared WebSocket client, pub/sub bridge, resume/replay support, BroadcastChannel fallback, worker upgrade/reconnect behavior, and related tests. (Done.)
+- `shared-worker-service`: introduce a SharedWorker host wrapper with lifecycle hooks for registering services to run inside a SharedWorker. `websocket-multiplexer` should be hosted inside this platform as the first service.
 
 Acceptance notes:
 
-- Preserve current `lit-channel` imports or provide a migration path for `SharedSocket`, `PubSubBridge`, and `reloadSharedWorkers`.
+- `lit-channel` still re-exports `SharedSocket`, `PubSubBridge`, and `reloadSharedWorkers`.
 - Define package boundaries, build outputs, and test ownership before moving code.
 - Keep SharedWorker upgrade and resume behavior covered across package boundaries.
 
