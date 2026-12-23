@@ -338,6 +338,56 @@ describe('LitChannel', () => {
 		element.remove()
 		expect(unsubscribeCalls).to.equal(2)
 	})
+
+	it('should subscribe once when moved in the DOM before the bridge is ready', async () => {
+		const fake = installFakeSharedWorker()
+
+		try {
+			element = document.createElement('lit-channel')
+			element.name = 'orders'
+			let messageCount = 0
+			element.addEventListener('lit-channel-message', () => {
+				messageCount += 1
+			})
+
+			document.body.appendChild(element)
+			// Re-appending disconnects and reconnects while the connection is still pending
+			document.body.appendChild(element)
+			await waitForSubscription(element)
+
+			fake.ports[0].emit({ type: 'message', topic: 'orders', payload: { id: 1 } })
+			expect(messageCount).to.equal(1)
+
+			element.remove()
+			expect(fake.postedMessages.filter((msg) => msg.type === 'unsubscribe')).to.deep.equal([
+				{ type: 'unsubscribe', topic: 'orders' },
+			])
+		} finally {
+			fake.restore()
+		}
+	})
+
+	it('should not dispatch lit-channel-error when moved in the DOM before the server ACK', async () => {
+		const fake = installFakeSharedWorker()
+
+		try {
+			element = document.createElement('lit-channel')
+			element.name = 'orders'
+			const errors = []
+			element.addEventListener('lit-channel-error', (event) => errors.push(event.detail.frame))
+
+			document.body.appendChild(element)
+			await waitForSubscription(element)
+
+			document.body.appendChild(element)
+			await waitForSubscription(element)
+			await new Promise((resolve) => setTimeout(resolve))
+
+			expect(errors).to.deep.equal([])
+		} finally {
+			fake.restore()
+		}
+	})
 })
 
 

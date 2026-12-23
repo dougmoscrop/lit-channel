@@ -106,8 +106,11 @@ export class LitChannel extends LitElement {
 
 	connectedCallback() {
 		super.connectedCallback()
+		// Scoped to this connect, so a disconnect cancels it even if the element is re-attached
+		const controller = new AbortController()
+		this._subscriptionAbortController = controller
 		getConnection().then((bridge) => {
-			if (!this.isConnected) return
+			if (controller.signal.aborted) return
 
 			this._bridge = bridge
 			this._lastSubscribedAck = null
@@ -119,12 +122,11 @@ export class LitChannel extends LitElement {
 				}))
 			})
 
-			this._subscriptionAbortController = new AbortController()
 			this._attachControlListeners(bridge)
-			bridge.waitForSubscribed?.(this.name, { signal: this._subscriptionAbortController.signal })
+			bridge.waitForSubscribed?.(this.name, { signal: controller.signal })
 				.then((ack) => this._dispatchSubscribed(ack))
 				.catch((error) => {
-					if (this._subscriptionAbortController?.signal.aborted) return
+					if (controller.signal.aborted) return
 					if (error?.frame) return
 					this._dispatchError(error?.frame || { type: 'error', topic: this.name, error })
 				})
